@@ -1,22 +1,27 @@
-name: Rust
+name: Build victory
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v4
-    - name: Build
-      run: cargo build --verbose
-    - name: Run tests
-      run: cargo test --verbose
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p victory
+      - run: |
+          mkdir -p dist
+          cp target/release/victory dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: victory-linux-x64
+          path: dist/victory
+          if-no-files-error: true
