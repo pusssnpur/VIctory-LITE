@@ -12,16 +12,17 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p victory
-      - run: |
-          mkdir -p dist
-          cp target/release/victory dist/
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item target/release/victory.exe dist/
       - uses: actions/upload-artifact@v4
         with:
-          name: victory-linux-x64
-          path: dist/victory
+          name: victory-windows-x64
+          path: dist/victory.exe
           if-no-files-error: true
